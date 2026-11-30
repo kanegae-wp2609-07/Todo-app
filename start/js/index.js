@@ -60,20 +60,45 @@ function createTodoItem(id, title, dueDate, memo) {
   deleteBtn.addEventListener('click', () => {
 
     // Todoが消える(要素を削除)
-    item.remove();
+    item.remove();//removeなのでDOMツリーから削除されただけで配列からは削除されていない
 
     // 件数が更新される
     updateCounts();
   });
 
-  // 完了・未完了の切り替え
+  // 完了・未完了の切り替え ↓この方法はデータ数が増えた時効率が悪い
+  /*
   const checkbox = item.querySelector('.checkbox');
   checkbox.addEventListener('change', (event) => {
     setTodoDone(item,event.target.checked);
   });
+*/
 
   return item;
 }
+
+// 完了・未完了の切り替え → 親要素でまとめてイベントを受け取る方法に書き換える
+todoList.addEventListener('change', (event) => {
+  // console.log(event.target.closest('.todo-card'));
+  if (event.target.type !== 'checkbox') {
+    return;//↑ ← チェックボックスにチェックがなければ処理終了
+  }
+  setTodoDone(event.target.closest('.todo-card'), event.target.checked);
+});
+
+/*
+handleTodoCheckbox(todoList);
+handleTodoCheckbox(doneList);
+
+function handleTodoCheckbox(list) {
+  list.addEventListener('change', (event) => {
+    if (event.target.type !== 'checkbox') {
+      return;
+    }
+    setTodoDone(event.target.closest('.todo-card'), event.target.checked);
+  });
+}
+  */
 
 // 行を完了・未完了のどちらかのリストに入れる
 function setTodoDone(item, isDone) {
