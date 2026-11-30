@@ -54,6 +54,24 @@ function createTodoItem(id, title, dueDate, memo) {
     </button>
   `;
 
+  // 削除ボタンをクリックしたら
+  const deleteBtn = item.querySelector('.delete-button');//今作っている行(li)の中から選びたい
+  console.log(deleteBtn);
+  deleteBtn.addEventListener('click', () => {
+
+    // Todoが消える(要素を削除)
+    item.remove();
+
+    // 件数が更新される
+    updateCounts();
+  });
+
+  // 完了・未完了の切り替え
+  const checkbox = item.querySelector('.checkbox');
+  checkbox.addEventListener('change', (event) => {
+    setTodoDone(item,event.target.checked);
+  });
+
   return item;
 }
 
@@ -136,3 +154,14 @@ addForm.addEventListener('submit', (event) => { // フォームが送信され�
   nextId += 1; // 次に使う番号を1つ増やす
   addModal.close(); // モーダルを閉じる
 });
+
+/*
+追加した行のゴミ箱マークは押しても反応しない
+const deleteBtn=document.querySelectorAll('.delete-button');
+console.log(deleteBtn);
+deleteBtn.forEach((btn)=>{
+  btn.addEventListener('click',()=>{
+    console.log(`ID${btn.parentElement.dataset.id}の削除ボタンがクリックされました`);
+  })
+});
+*/
