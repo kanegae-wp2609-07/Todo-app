@@ -69,15 +69,15 @@ function createTodoItem(id, title, dueDate, memo) {
   // 完了・未完了の切り替え ↓この方法はデータ数が増えた時効率が悪い
   /*
   const checkbox = item.querySelector('.checkbox');
-  checkbox.addEventListener('change', (event) => {
+  checkbox.addEventListener('change',(event)=>{
     setTodoDone(item,event.target.checked);
   });
 */
-
   return item;
 }
 
 // 完了・未完了の切り替え → 親要素でまとめてイベントを受け取る方法に書き換える
+
 todoList.addEventListener('change', (event) => {
   // console.log(event.target.closest('.todo-card'));
   if (event.target.type !== 'checkbox') {
@@ -86,7 +86,7 @@ todoList.addEventListener('change', (event) => {
   setTodoDone(event.target.closest('.todo-card'), event.target.checked);
 });
 
-/*
+
 handleTodoCheckbox(todoList);
 handleTodoCheckbox(doneList);
 
@@ -98,9 +98,10 @@ function handleTodoCheckbox(list) {
     setTodoDone(event.target.closest('.todo-card'), event.target.checked);
   });
 }
-  */
+  
 
 // 行を完了・未完了のどちらかのリストに入れる
+
 function setTodoDone(item, isDone) {
   item.querySelector('.checkbox').checked = isDone;
 
@@ -114,6 +115,7 @@ function setTodoDone(item, isDone) {
 
   updateCounts();
 }
+
 
 // ===== 初期表示 =====
 
