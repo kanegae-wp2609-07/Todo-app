@@ -9,10 +9,22 @@ const todos = [
   { id: 5, title: 'B社アプリMTG', due_date: '2026-11-27', memo: '', is_done: false },
 ];
 
+// データベースでは自動で連番が付く。ここでは次に使う番号を自分で数える
+let nextId = 6;
+
 const todoList = document.querySelector('#todo-list');
 const doneList = document.querySelector('#done-list');
 const todoHeading = document.querySelector('#todo-heading');
 const doneHeading = document.querySelector('#done-heading');
+
+const addModal = document.querySelector('#add-modal');
+const addForm = document.querySelector('#add-form');
+const addTitleInput = document.querySelector('#add-title');
+const addTitleError = document.querySelector('#add-title-error');
+const addDueDateInput = document.querySelector('#add-due-date');
+const addDueDateError = document.querySelector('#add-due-date-error');
+const addMemoInput = document.querySelector('#add-memo');
+// const todoList = document.querySelector('#todo-list');　←バグ①
 
 // 2026-11-20 → 2026/11/20
 function formatDate(dateString) {
@@ -54,61 +66,28 @@ function createTodoItem(id, title, dueDate, memo) {
     </button>
   `;
 
-  // 削除ボタンをクリックしたら
-  const deleteBtn = item.querySelector('.delete-button');//今作っている行(li)の中から選びたい
-  console.log(deleteBtn);
-  deleteBtn.addEventListener('click', () => {
+  // 行を作るときに、その行のチェックボックスと削除ボタンにイベントを付ける
+  item.querySelector('.checkbox').addEventListener('change', (event) => {
+    setTodoDone(item, event.target.checked);
+  });
 
-    // Todoが消える(要素を削除)
-    item.remove();//removeなのでDOMツリーから削除されただけで配列からは削除されていない
-
-    // 件数が更新される
+  item.querySelector('.delete-button').addEventListener('click', () => {
+    item.remove();
     updateCounts();
   });
 
-  // 完了・未完了の切り替え ↓この方法はデータ数が増えた時効率が悪い
-  /*
-  const checkbox = item.querySelector('.checkbox');
-  checkbox.addEventListener('change',(event)=>{
-    setTodoDone(item,event.target.checked);
-  });
-*/
   return item;
 }
 
-// 完了・未完了の切り替え → 親要素でまとめてイベントを受け取る方法に書き換える
-
-todoList.addEventListener('change', (event) => {
-  // console.log(event.target.closest('.todo-card'));
-  if (event.target.type !== 'checkbox') {
-    return;//↑ ← チェックボックスにチェックがなければ処理終了
-  }
-  setTodoDone(event.target.closest('.todo-card'), event.target.checked);
-});
-
-
-handleTodoCheckbox(todoList);
-handleTodoCheckbox(doneList);
-
-function handleTodoCheckbox(list) {
-  list.addEventListener('change', (event) => {
-    if (event.target.type !== 'checkbox') {
-      return;
-    }
-    setTodoDone(event.target.closest('.todo-card'), event.target.checked);
-  });
-}
-  
-
 // 行を完了・未完了のどちらかのリストに入れる
-
 function setTodoDone(item, isDone) {
   item.querySelector('.checkbox').checked = isDone;
-
+  // console.log(isDone);
   if (isDone) {
     item.classList.add('is-done');
     doneList.append(item);
   } else {
+    // console.log('未完了');
     item.classList.remove('is-done');
     todoList.append(item);
   }
@@ -116,79 +95,51 @@ function setTodoDone(item, isDone) {
   updateCounts();
 }
 
+function openAddModal() {
+  addForm.reset();
+  clearError(addTitleInput, addTitleError);
+  clearError(addDueDateInput, addDueDateError);
+  addModal.showModal();
+}
 
-// ===== 初期表示 =====
+// ===== 初期表示とイベントの設定 =====
 
 todos.forEach((todo) => {
   const item = createTodoItem(todo.id, todo.title, todo.due_date, todo.memo);
   setTodoDone(item, todo.is_done);
 });
 
-// タスクを追加
-let nextId = Math.max(...todos.map((todo) => todo.id)) + 1; // 既存Todoの最大番号に1を足して、次の番号を用意する
-
-const addOpenButton = document.querySelector('#add-open'); // モーダルを開く＋ボタンを取得する
-const addCloseButton = document.querySelector('#add-close'); // モーダルを閉じるボタンを取得する
-const addModal = document.querySelector('#add-modal'); // 追加用モーダルを取得する
-const addForm = document.querySelector('#add-form'); // 入力フォームを取得する
-const addTitle = document.querySelector('#add-title'); // タイトル欄を取得する
-const addDueDate = document.querySelector('#add-due-date'); // 期日欄を取得する
-const addMemo = document.querySelector('#add-memo'); // メモ欄を取得する
-const addTitleError = document.querySelector('#add-title-error'); // タイトルのエラー表示欄を取得する
-const addDueDateError = document.querySelector('#add-due-date-error'); // 期日のエラー表示欄を取得する
-const addMemoError = document.querySelector('#add-memo-error'); // メモのエラー表示欄を取得する
-
-addOpenButton.addEventListener('click', () => { // ＋ボタンが押されたときの処理を登録する
-  addForm.reset(); // 前回入力した値を消す
-  clearError(addTitle, addTitleError); // タイトルのエラー表示を消す
-  clearError(addDueDate, addDueDateError); // 期日のエラー表示を消す
-  clearError(addMemo, addMemoError); // メモのエラー表示を消す
-  addModal.showModal(); // モーダルを開く
+document.querySelector('#add-open').addEventListener('click', () => {
+  openAddModal();
 });
 
-addCloseButton.addEventListener('click', () => { // 閉じるボタンが押されたときの処理を登録する
-  addModal.close(); // モーダルを閉じる
+document.querySelector('#add-close').addEventListener('click', () => {
+  addModal.close();
 });
 
-addForm.addEventListener('submit', (event) => { // フォームが送信されたときの処理を登録する
-  event.preventDefault(); // 送信によるページ移動を止める
+addForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  let isValid = true;
 
-  const title = addTitle.value.trim(); // タイトルを取得し、前後の空白を取り除く
-  const dueDate = addDueDate.value; // 期日を取得する
-  const memo = addMemo.value.trim(); // メモを取得し、前後の空白を取り除く
-  let hasError = false; // 入力エラーがあるかどうかを記録する
-
-  if (title === '') { // タイトルが空欄か調べる
-    showError(addTitle, addTitleError, 'タイトルを入力してください。'); // タイトルのエラーを表示する
-    hasError = true; // エラーがあることを記録する
-  } else { // タイトルが入力されている場合
-    clearError(addTitle, addTitleError); // タイトルのエラーを消す
+  clearError(addTitleInput, addTitleError);
+  if (addTitleInput.value === '') {
+    showError(addTitleInput, addTitleError, 'タイトルを入力してください');
+    isValid = false;
   }
 
-  if (dueDate === '') { // 期日が空欄か調べる
-    showError(addDueDate, addDueDateError, '期日を選択してください。'); // 期日のエラーを表示する
-    hasError = true; // エラーがあることを記録する
-  } else { // 期日が入力されている場合
-    clearError(addDueDate, addDueDateError); // 期日のエラーを消す
+  clearError(addDueDateInput, addDueDateError);
+  if (addDueDateInput.value === '') {
+    showError(addDueDateInput, addDueDateError, '期日を入力してください');
+    isValid = false;
   }
 
-  if (hasError) { // どちらかの入力にエラーがある場合
-    return; // ここで処理を終える
+  if (!isValid) {
+    return;
   }
 
-  const item = createTodoItem(nextId, title, dueDate, memo); // 入力値を使ってTodoのli要素を作る
-  setTodoDone(item, false); // 作ったTodoを未完了リストに追加する
-  nextId += 1; // 次に使う番号を1つ増やす
-  addModal.close(); // モーダルを閉じる
-});
+  const item = createTodoItem(nextId, addTitleInput.value, addDueDateInput.value, addMemoInput.value);
+  setTodoDone(item, false);
+  nextId++;
 
-/*
-追加した行のゴミ箱マークは押しても反応しない
-const deleteBtn=document.querySelectorAll('.delete-button');
-console.log(deleteBtn);
-deleteBtn.forEach((btn)=>{
-  btn.addEventListener('click',()=>{
-    console.log(`ID${btn.parentElement.dataset.id}の削除ボタンがクリックされました`);
-  })
+  addModal.close();
 });
-*/
