@@ -120,10 +120,21 @@ document.querySelector('#add-close').addEventListener('click', () => {
 addForm.addEventListener('submit', (event) => {
   event.preventDefault();
   let isValid = true;
+  // const title = addTitleInput.value.trim();　←タイトルの前後の空白を取り除く　今回はitemの引数のところで trim() している
+  // const memo = addMemoInput.value.trim();　←メモの前後の空白を取り除く
 
+  // タイトル欄の入力値チェック
+  // 空または空白文字のみのチェック
   clearError(addTitleInput, addTitleError);
-  if (addTitleInput.value === '') {
+  if (/^\s*$/.test(addTitleInput.value)) {
+    // if (addTitleInput.value === '') {
     showError(addTitleInput, addTitleError, 'タイトルを入力してください');
+    isValid = false;
+  }
+
+  // 101文字以上かチェック
+  if (/^.{101,}$/u.test(addTitleInput.value)) {
+    showError(addTitleInput, addTitleError, 'タイトルは100文字以内で入力してください');
     isValid = false;
   }
 
@@ -137,7 +148,7 @@ addForm.addEventListener('submit', (event) => {
     return;
   }
 
-  const item = createTodoItem(nextId, addTitleInput.value, addDueDateInput.value, addMemoInput.value);
+  const item = createTodoItem(nextId, addTitleInput.value.trim(), addDueDateInput.value, addMemoInput.value.trim());
   setTodoDone(item, false);
   nextId++;
 
@@ -146,21 +157,21 @@ addForm.addEventListener('submit', (event) => {
 
 // blurイベント　入力欄を離れたら
 // inputは 入力欄を入力中 という意味になる
-addTitleInput.addEventListener('blur',()=>{
-clearError(addTitleInput,addTitleError);
-  if(addTitleInput.value===''){
+addTitleInput.addEventListener('blur', () => {
+  clearError(addTitleInput, addTitleError);
+  if (addTitleInput.value === '') {
     showError(addTitleInput, addTitleError, 'タイトルを入力してください');
   }
 });
 
-addDueDateInput.addEventListener('blur',()=>{
-clearError(addDueDateInput,addDueDateError);
-  if(addDueDateInput.value===''){
+addDueDateInput.addEventListener('blur', () => {
+  clearError(addDueDateInput, addDueDateError);
+  if (addDueDateInput.value === '') {
     showError(addDueDateInput, addDueDateError, '期日を入力してください');
   }
 });
 
 // 124行目～あたりと150行目～あたりの処理がかぶっている部分があるので関数にしてまとめる
-addForm.addEventListener('focusout',(e)=>{
-  
+addForm.addEventListener('focusout', (e) => {
+
 });

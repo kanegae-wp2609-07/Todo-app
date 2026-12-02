@@ -13,3 +13,13 @@ function clearError(input, error) {
   error.textContent = '';
   input.classList.remove('is-error');
 }
+
+// 正規表現
+// ^\d{5}$　←先頭0を含めた半角の数字5桁
+// ^[あ-ん]{3}$　←ひらがな3文字
+const str = '01234';
+const pattern = /^[1-9]\d{4}$/; //←先頭0を除いて、10000〜99999の半角の整数に限定
+const result=pattern.test(str);
+console.log(result);
+
+'あ'.repeat(100)
