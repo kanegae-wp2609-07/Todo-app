@@ -143,3 +143,24 @@ addForm.addEventListener('submit', (event) => {
 
   addModal.close();
 });
+
+// blurイベント　入力欄を離れたら
+// inputは 入力欄を入力中 という意味になる
+addTitleInput.addEventListener('blur',()=>{
+clearError(addTitleInput,addTitleError);
+  if(addTitleInput.value===''){
+    showError(addTitleInput, addTitleError, 'タイトルを入力してください');
+  }
+});
+
+addDueDateInput.addEventListener('blur',()=>{
+clearError(addDueDateInput,addDueDateError);
+  if(addDueDateInput.value===''){
+    showError(addDueDateInput, addDueDateError, '期日を入力してください');
+  }
+});
+
+// 124行目～あたりと150行目～あたりの処理がかぶっている部分があるので関数にしてまとめる
+addForm.addEventListener('focusout',(e)=>{
+  
+});
